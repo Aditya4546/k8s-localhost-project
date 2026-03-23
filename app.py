@@ -52,3 +52,56 @@ def add_student():
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
+
+-------------------------------Jenkins---------------------------
+
+1. Add jenkins with Docker. 
+
+docker run -d \
+  -p 8080:8080 \
+  -p 50000:50000 \
+  --name jenkins \
+  jenkins/jenkins:lts
+  
+2. open jenkins on browser.
+
+    http://localhost:8080
+3. check the password with this cmd:
+
+docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+4. Manage Jenkins → Plugins
+install plugins: 
+i. docker pipeline
+ii. git 
+iii. pipeline
+
+5. create a first pipeline: 
+
+i. click: new Item
+ii. name: devops-project
+iii. select: pipeline
+iv. click: okay
+
+6. Add jenkins pipeline code:
+------------------
+pipeline {
+    agent any
+
+    stages {
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t student-app .'
+            }
+        }
+
+        stage('Run Container') {
+            steps {
+                sh 'docker run -d -p 5002:5000 student-app || true'
+            }
+        }
+    }
+}
+--------------------
+
+

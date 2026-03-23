@@ -187,3 +187,75 @@ docker stop C_ID
 
 5. Run everything at once.
 docker-compose up --build
+
+-------------------------------Jenkins---------------------------
+
+1. Add jenkins with Docker. 
+
+i.
+docker run -d \
+  -p 8080:8080 \
+  -p 50000:50000 \
+  --name jenkins \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  jenkins/jenkins:lts
+  
+ii.  docker exec -u root -it jenkins bash
+iii. apt update
+iv. apt install docker.io -y
+v. ls -l /var/run/docker.sock
+vi. groupadd docker || true
+vii. usermod -aG docker jenkins
+viii. chmod 666 /var/run/docker.sock
+ix. exit
+x. docker restart jenkins
+
+2. open jenkins on browser.
+
+    http://localhost:8080
+3. check the password with this cmd:
+
+docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+
+
+4. Manage Jenkins → Plugins
+install plugins: 
+i. docker pipeline
+ii. git 
+iii. pipeline
+
+5. create a first pipeline: 
+
+i. click: new Item
+ii. name: devops-project
+iii. select: pipeline
+iv. click: okay
+
+6. Add jenkins pipeline code:
+------------------
+pipeline {
+    agent any
+
+    stages {
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t student-app .'
+            }
+        }
+
+        stage('Run Container') {
+            steps {
+                sh 'docker run -d -p 5002:5000 student-app || true'
+            }
+        }
+    }
+}
+--------------------
+
+7. run the build. 
+see the green output 
+
+
+
+
